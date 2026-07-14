@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualize AI - Complete Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090a15 0%, #11112d 40%, #1b1030 70%, #0d1430 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --text-main: #ffffff;
+            --text-muted: #8e92b3;
+            --accent-purple-blue: linear-gradient(135deg, #7c4af2 0%, #3b82f6 100%);
+            
+            /* Glow effects */
+            --purple-glow: rgba(167, 139, 250, 0.15);
+            --blue-glow: rgba(59, 130, 246, 0.15);
+            --green-glow: rgba(16, 185, 129, 0.15);
+            --orange-glow: rgba(245, 158, 11, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        /* 3D Glass Interactive Elements Global Animation rules */
+        .glass-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: var(--text-main);
+            cursor: pointer;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        }
+
+        /* Tactical 3D Pop Out & Pressed Animation States */
+        .glass-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), 
+                        0 0 10px rgba(167, 139, 250, 0.2),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.15);
+        }
+
+        .glass-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* SPA screen controls toggling logic blocks */
+        .app-screen {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .app-screen.active-screen {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Page UI Styles */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            margin-top: 10px;
+        }
+
+        .header-center { text-align: center; }
+        .header-center h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+        .header-center h1 span { background: linear-gradient(90deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-center p { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+        .round-icon { width: 42px; height: 42px; border-radius: 50%; font-size: 1rem; }
+
+        /* --- SCREEN 1: HOME PAGE --- */
+        .generator-card {
+            background: var(--glass-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .input-wrapper {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .magic-icon { color: #a78bfa; font-size: 1.2rem; margin-top: 3px; margin-right: 12px; }
+        .input-wrapper textarea { background: transparent; border: none; outline: none; color: var(--text-main); resize: none; width: 80%; height: 45px; font-size: 0.95rem; }
+        .action-buttons { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .image-upload-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; }
+        .submit-btn { width: 40px; height: 40px; background: var(--accent-purple-blue); border: none; border-radius: 50%; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; }
+        .submit-btn:hover { transform: translateY(-2px) scale(1.05); }
+        .suggestions-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+        .suggestions-row::-webkit-scrollbar { display: none; }
+        .tag-btn { padding: 8px 14px; font-size: 0.78rem; font-weight: 500; white-space: nowrap; }
+        .categories-bar { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 25px; padding-bottom: 4px; }
+        .categories-bar::-webkit-scrollbar { display: none; }
+        .category-btn { padding: 10px 16px; font-size: 0.85rem; font-weight: 500; border-radius: 14px; flex-shrink: 0; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .section-header h2 { font-size: 1.1rem; font-weight: 600; }
+        .section-header .see-all { font-size: 0.8rem; color: #a78bfa; text-decoration: none; }
+        .horizontal-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 25px; }
+        .horizontal-scroll::-webkit-scrollbar { display: none; }
+        .idea-card { width: 140px; height: 190px; border-radius: 16px; position: relative; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; }
+        .idea-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .idea-card:hover img { transform: scale(1.1); }
+        .idea-overlay { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0,0,0,0.85) 100%); padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .idea-overlay p { font-size: 0.75rem; font-weight: 500; margin-bottom: 6px; }
+        .card-arrow { width: 20px; height: 20px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; align-self: flex-end; }
+        .creations-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .creation-item { aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
+        .creation-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .creation-item:hover img { transform: scale(1.08); }
+
+        /* --- SCREEN 2: COLLECTIONS --- */
+        .filter-scroll-bar { display: flex; gap: 8px; overflow-x: auto; margin: 22px 0; padding-bottom: 4px; }
+        .filter-scroll-bar::-webkit-scrollbar { display: none; }
+        .filter-pill { padding: 10px 18px; font-size: 0.82rem; font-weight: 500; border-radius: 14px; flex-shrink: 0; }
+        .filter-pill.active { background: linear-gradient(135deg, rgba(124, 74, 242, 0.3) 0%, rgba(59, 130, 246, 0.2) 100%); border-color: rgba(167, 139, 250, 0.4); }
+        .collection-folder-card { background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; padding: 16px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); cursor: pointer; transition: all 0.3s; }
+        .collection-folder-card:hover { transform: translateY(-4px); background: rgba(255, 255, 255, 0.06); }
+        .folder-meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .folder-identity { display: flex; align-items: center; gap: 12px; }
+        .folder-icon-box { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .folder-purple { background: rgba(167, 139, 250, 0.15); color: #c084fc; }
+        .folder-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .folder-green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .folder-text-details h3 { font-size: 0.98rem; font-weight: 600; }
+        .folder-text-details p { font-size: 0.78rem; color: var(--text-muted); }
+        .chevron-right { color: var(--text-muted); font-size: 0.9rem; }
+        .folder-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .preview-thumb { aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); }
+        .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- SCREEN 3: CREATION DETAILS --- */
+        .showcase-card { background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 24px; padding: 14px; margin-bottom: 16px; }
+        .main-image-wrapper { width: 100%; border-radius: 18px; overflow: hidden; margin-bottom: 16px; }
+        .main-image-wrapper img { width: 100%; display: block; }
+        .showcase-card h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; }
+        .actions-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .actions-bar .glass-btn { padding: 10px 0; font-size: 0.82rem; border-radius: 14px; }
+        .info-panel { background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 16px; margin-bottom: 14px; position: relative; }
+        .panel-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
+        .panel-body { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+        .copy-btn { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 10px; }
+        .details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .details-item span { display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; }
+        .details-item p { font-size: 0.85rem; font-weight: 600; }
+        .variations-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .variations-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .variation-thumb { aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
+        .variation-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .footer-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+        .btn-primary { width: 100%; padding: 15px; font-size: 0.95rem; font-weight: 600; border-radius: 50px; border: none; background: var(--accent-purple-blue); color: white; }
+        .btn-secondary { width: 100%; padding: 14px; font-size: 0.95rem; font-weight: 600; border-radius: 50px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.15); }
+
+        /* --- SCREEN 4: LOGIN PAGE --- */
+        .brand-logo-area { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; text-align: center; }
+        .logo-box { width: 64px; height: 64px; border-radius: 18px; background: rgba(124, 74, 242, 0.3); border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 16px; }
+        .login-card { background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 28px 24px; }
+        .form-group { margin-bottom: 18px; }
+        .form-label-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.82rem; }
+        .input-container { position: relative; display: flex; align-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; transition: all 0.2s; }
+        .input-container:focus-within { transform: translateY(-2px); border-color: rgba(167, 139, 250, 0.5); }
+        .input-container input { width: 100%; padding: 14px 44px; background: transparent; border: none; outline: none; color: white; }
+        .input-icon { position: absolute; left: 14px; color: var(--text-muted); }
+        .visibility-toggle { position: absolute; right: 14px; color: var(--text-muted); cursor: pointer; }
+        .btn-primary-action { width: 100%; padding: 14px; border-radius: 14px; border: none; color: white; background: var(--accent-purple-blue); font-weight: 600; margin: 24px 0; cursor: pointer; }
+        .divider-container { display: flex; align-items: center; text-align: center; margin-bottom: 20px; font-size: 0.78rem; color: var(--text-muted); }
+        .divider-container::before, .divider-container::after { content: ''; flex: 1; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .divider-container span { padding: 0 14px; }
+        .social-btn { width: 100%; padding: 13px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); border-radius: 14px; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
+        .social-btn img { width: 18px; }
+        .footer-signup-text { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 20px; }
+
+        /* PERSISTENT FLOATING NAVIGATION BAR */
+        .nav-bar-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 440px;
+            z-index: 1000;
+        }
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 32px;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+        .nav-item {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-size: 0.68rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 16px;
+            transition: all 0.25s ease;
+        }
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+        .nav-item.active { color: #c084fc; }
+        .nav-item i { font-size: 1.15rem; }
+        
+        .nav-center-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .nav-center-btn:hover { transform: translateY(-16px) scale(1.06); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div id="screen-home" class="app-screen active-screen">
+            <header class="top-nav">
+                <button class="glass-btn round-icon"><i class="fa-solid fa-bars"></i></button>
+                <div class="header-center">
+                    <h1>Visualize <span>AI</span></h1>
+                    <p>Turn your ideas into stunning visuals</p>
+                </div>
+                <button class="glass-btn round-icon" onclick="switchScreen('screen-login', this)"><i class="fa-regular fa-user"></i></button>
+            </header>
+
+            <div class="generator-card">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-wand-magic-sparkles magic-icon"></i>
+                    <textarea placeholder="Describe your idea in detail..."></textarea>
+                    <div class="action-buttons">
+                        <button class="image-upload-btn"><i class="fa-regular fa-image"></i></button>
+                        <button class="submit-btn"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                </div>
+                <div class="suggestions-row">
+                    <button class="glass-btn tag-btn"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a78bfa"></i> Futuristic city</button>
+                    <button class="glass-btn tag-btn">Cozy cabin</button>
+                    <button class="glass-btn tag-btn">Floating islands</button>
+                </div>
+            </div>
+
+            <div class="categories-bar">
+                <button class="glass-btn category-btn"><i class="fa-solid fa-bolt" style="color:#a78bfa"></i> Inspiration</button>
+                <button class="glass-btn category-btn"><i class="fa-solid fa-palette" style="color:#f59e0b"></i> Art</button>
+                <button class="glass-btn category-btn"><i class="fa-solid fa-house" style="color:#10b981"></i> Interior</button>
+            </div>
+
+            <div class="section-header">
+                <h2>Try these ideas</h2>
+                <a href="#" class="see-all">See all</a>
+            </div>
+            <div class="horizontal-scroll">
+                <div class="idea-card" onclick="switchScreen('screen-details')">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=300&q=80" alt="Modern House">
+                    <div class="idea-overlay">
+                        <p>Modern house by the lake</p>
+                        <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    </div>
+                </div>
+                <div class="idea-card">
+                    <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=300&q=80" alt="Robot">
+                    <div class="idea-overlay">
+                        <p>A robot exploring a forest</p>
+                        <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Your Creations</h2>
+                <a href="#" class="see-all">See all</a>
+            </div>
+            <div class="creations-grid">
+                <div class="creation-item"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=250&q=80"></div>
+                <div class="creation-item"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=250&q=80"></div>
+                <div class="creation-item"><img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=250&q=80"></div>
+            </div>
+        </div>
+
+        <div id="screen-collections" class="app-screen">
+            <header class="top-nav">
+                <button class="glass-btn round-icon" onclick="switchScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="header-title-block">
+                    <h1>Collections</h1>
+                </div>
+                <button class="glass-btn round-icon"><i class="fa-solid fa-ellipsis"></i></button>
+            </header>
+
+            <div class="filter-scroll-bar">
+                <button class="glass-btn filter-pill active">All</button>
+                <button class="glass-btn filter-pill">Favorites</button>
+                <button class="glass-btn filter-pill">AI Creations</button>
+            </div>
+
+            <div class="collection-folder-card">
+                <div class="folder-meta-row">
+                    <div class="folder-identity">
+                        <div class="folder-icon-box folder-purple"><i class="fa-solid fa-folder-open"></i></div>
+                        <div class="folder-text-details"><h3>Favorites</h3><p>23 items</p></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right chevron-right"></i>
+                </div>
+                <div class="folder-preview-grid">
+                    <div class="preview-thumb"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=150&q=80"></div>
+                    <div class="preview-thumb"><img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=150&q=80"></div>
+                    <div class="preview-thumb"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=150&q=80"></div>
+                    <div class="preview-thumb"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=150&q=80"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-details" class="app-screen">
+            <nav class="top-nav">
+                <button class="glass-btn round-icon" onclick="switchScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+                <h1>Creation Details</h1>
+                <button class="glass-btn round-icon"><i class="fa-solid fa-ellipsis"></i></button>
+            </nav>
+
+            <div class="showcase-card">
+                <div class="main-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" alt="Modern glass house">
+                </div>
+                <h2>Modern house by the lake</h2>
+                <div class="actions-bar">
+                    <button class="glass-btn"><i class="fa-regular fa-heart"></i> 1.2k</button>
+                    <button class="glass-btn"><i class="fa-solid fa-download"></i> Download</button>
+                    <button class="glass-btn"><i class="fa-regular fa-share-from-square"></i> Share</button>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="panel-title">Prompt</div>
+                <div class="panel-body">A modern glass house by the lake during sunset, reflections in the water.</div>
+                <button class="glass-btn copy-btn"><i class="fa-regular fa-copy"></i></button>
+            </div>
+
+            <div class="info-panel">
+                <div class="details-grid">
+                    <div class="details-item"><span>Style</span><p>Photorealistic</p></div>
+                    <div class="details-item"><span>Resolution</span><p>1024 x 1536</p></div>
+                    <div class="details-item"><span>Created</span><p>May 20, 2025</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-login" class="app-screen">
+            <header class="top-nav">
+                <button class="glass-btn round-icon" onclick="switchScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+            </header>
+            <div class="brand-logo-area">
+                <div class="logo-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h1>Visualize <span>AI</span></h1>
+            </div>
+            <main class="login-card">
+                <div class="form-group">
+                    <div class="form-label-row"><label>Email</label></div>
+                    <div class="input-container">
+                        <i class="fa-regular fa-envelope input-icon"></i>
+                        <input type="email" placeholder="Enter your email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-label-row"><label>Password</label></div>
+                    <div class="input-container">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" placeholder="Enter your password">
+                    </div>
+                </div>
+                <button class="btn-primary-action" onclick="switchScreen('screen-home')">Login</button>
+                <div class="divider-container"><span>or continue with</span></div>
+                <button class="social-btn"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"> Continue with Google</button>
+            </main>
+        </div>
+
+        <div class="nav-bar-container">
+            <nav class="nav-bar">
+                <button class="nav-item active" onclick="switchScreen('screen-home', this)">
+                    <i class="fa-solid fa-house"></i><span>Home</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('screen-collections', this)">
+                    <i class="fa-regular fa-compass"></i><span>Explore</span>
+                </button>
+                <button class="nav-center-btn" onclick="switchScreen('screen-home', this)">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button class="nav-item" onclick="switchScreen('screen-details', this)">
+                    <i class="fa-regular fa-image"></i><span>Creations</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('screen-collections', this)">
+                    <i class="fa-solid fa-bookmark"></i><span>Collections</span>
+                </button>
+            </nav>
+        </div>
+
+    </div>
+
+    <script>
+        function switchScreen(screenId, element) {
+            // Hide all active view screens
+            document.querySelectorAll('.app-screen').forEach(screen => {
+                screen.classList.remove('active-screen');
+            });
+            
+            // Show requested screen targeted
+            const targetScreen = document.getElementById(screenId);
+            if(targetScreen) {
+                targetScreen.classList.add('active-screen');
+                window.scrollTo(0,0);
+            }
+
+            // Sync up bottom persistent navigation highlighting element styles
+            if (element && element.classList.contains('nav-item')) {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                element.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

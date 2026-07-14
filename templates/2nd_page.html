@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualize AI - Creation Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f1026 0%, #17163e 40%, #261642 70%, #111b40 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --accent-blue-purple: linear-gradient(135deg, #7c4af2 0%, #3b82f6 100%);
+            --text-main: #ffffff;
+            --text-muted: #9fa2c4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Responsive UI wrapper */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        /* Global 3D Glassmorphism Button Styles */
+        .glass-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: var(--text-main);
+            cursor: pointer;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        }
+
+        /* 3D Hover/Press Animations */
+        .glass-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 
+                        0 0 12px rgba(124, 74, 242, 0.2),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), 
+                        inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Top Bar Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .top-nav h1 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .round-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1rem;
+        }
+
+        /* Showcase Main Card */
+        .showcase-card {
+            background: var(--glass-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .main-image-wrapper {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 16px;
+        }
+
+        .main-image-wrapper img {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .showcase-card h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-left: 4px;
+        }
+
+        /* Actions Bar (Like, Download, Share) */
+        .actions-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .actions-bar .glass-btn {
+            padding: 10px 0;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border-radius: 14px;
+        }
+
+        .actions-bar .glass-btn i {
+            font-size: 0.9rem;
+        }
+
+        /* Info Segment Wrapper */
+        .info-panel {
+            background: var(--glass-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .panel-body {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* Prompt Box-Specific Elements */
+        .copy-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Grid Row details */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding-top: 4px;
+        }
+
+        .details-item span {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .details-item p {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Variations Row */
+        .variations-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .variations-header span {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .variations-header a {
+            font-size: 0.82rem;
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .variations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .variation-thumb {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .variation-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .variation-thumb:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Footer Primary Action Stack */
+        .footer-actions {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 50px;
+            border: none;
+            background: var(--accent-blue-purple);
+            color: white;
+            box-shadow: 0 6px 20px rgba(124, 74, 242, 0.35),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(124, 74, 242, 0.5),
+                        0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 50px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <nav class="top-nav">
+            <button class="glass-btn round-icon"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1>Creation Details</h1>
+            <button class="glass-btn round-icon"><i class="fa-solid fa-ellipsis"></i></button>
+        </nav>
+
+        <div class="showcase-card">
+            <div class="main-image-wrapper">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" alt="Modern glass house by the lake">
+            </div>
+            <h2>Modern house by the lake</h2>
+            
+            <div class="actions-bar">
+                <button class="glass-btn"><i class="fa-regular fa-heart"></i> 1.2k</button>
+                <button class="glass-btn"><i class="fa-solid fa-download"></i> Download</button>
+                <button class="glass-btn"><i class="fa-regular fa-share-from-square"></i> Share</button>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="panel-title">Prompt</div>
+            <div class="panel-body">
+                A modern glass house by the lake during sunset, with warm lights, beautiful sky, and reflections in the water.
+            </div>
+            <button class="glass-btn copy-btn"><i class="fa-regular fa-copy"></i></button>
+        </div>
+
+        <div class="info-panel">
+            <div class="details-grid">
+                <div class="details-item">
+                    <span><i class="fa-regular fa-image" style="margin-right: 4px;"></i> Style</span>
+                    <p>Photorealistic</p>
+                </div>
+                <div class="details-item">
+                    <span><i class="fa-solid fa-expand" style="margin-right: 4px;"></i> Resolution</span>
+                    <p>1024 x 1536</p>
+                </div>
+                <div class="details-item">
+                    <span><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> Created</span>
+                    <p>May 20, 2025</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel" style="background: transparent; border: none; padding: 4px 0;">
+            <div class="variations-header">
+                <span>Variations</span>
+                <a href="#">See all</a>
+            </div>
+            <div class="variations-grid">
+                <div class="variation-thumb">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=200&q=80" alt="Variation 1">
+                </div>
+                <div class="variation-thumb">
+                    <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=200&q=80" alt="Variation 2">
+                </div>
+                <div class="variation-thumb">
+                    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=200&q=80" alt="Variation 3">
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-actions">
+            <button class="glass-btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Create Similar</button>
+            <button class="glass-btn btn-secondary"><i class="fa-solid fa-pen" style="font-size: 0.85rem;"></i> Edit Prompt</button>
+        </div>
+
+    </div>
+
+</body>
+</html>
